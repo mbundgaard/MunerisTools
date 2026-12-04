@@ -3,6 +3,14 @@ title: Changelog
 order: 100
 ---
 
+## v34 — 2026-12-05
+- add: **Simulate a printer that is out of paper.** Right-click a printer (or use the small menu button that appears when you hover it) and pick **Paper out**. The printer stays connected and answers the POS's status queries the way a real printer without paper does, so you can test what your POS does next — a warning to the operator, or fallback to a backup printer. Every print attempt shows up as a small "Out of paper" slip, so you can see that the POS tried. Pick **Ready** to go back to normal; all printers are ready again after a restart.
+- add: `POST /state?printer=<#>&state=paper-out` (and `state=ready`) does the same over the local API, so an agent can test fallback printing on its own.
+- chg: **A new look.** The window has been redesigned from the ground up: a calmer sidebar, receipts that look like paper with a torn edge, and a clean start screen.
+- add: **Colour themes.** Pick one under Settings ▸ General — it changes the moment you select it, no restart. "Match Windows" follows the light or dark mode of Windows.
+- chg: **Sharper receipts.** Receipts are now drawn for the exact pixels of your screen instead of being scaled afterwards, and text is smoothed the way ink on paper is. The image an agent fetches over the API is unchanged: still the printer's exact dots.
+- chg: Renaming a printer has moved from the pencil icon into the printer's menu.
+
 ## v33 — 2026-07-30
 - add: **Receipts are drawn as real printer dots.** The preview is now composited on a dot canvas at the printer's own resolution, the way the thermal head builds a line — so magnification, bold, underline, reverse, logos, QR codes and raster graphics all land exactly where the printer would put them, and a line wraps where the printer wraps it.
 - add: **Print to a real printer.** Put a printer's IP address under Settings ▸ General and every receipt gets a Print button that sends the exact bytes it received on to that printer. Handy for getting a captured receipt onto real paper without going back through the POS.
