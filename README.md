@@ -64,41 +64,24 @@ order: 2
 # Commands
 ```
 
-## Provider synchronization
+## Publishing a provider bundle
 
-`providers.json` is declarative registration data: `slug`, public GitHub `repository`,
-`ref`, and a Node `.mjs` `entrypoint`. The generic `scripts/sync-providers.mjs` clones
-that registered ref and invokes:
+Each provider publishes its own bundle. Its release pipeline commits the bundle to
+`site/tools/<slug>/` on `main`; that push triggers `.github/workflows/pages.yml`, which
+tests, builds and deploys the site. There is no polling, registration file or pull
+request in this repository.
 
-```text
-node <provider-entrypoint> <new-output-directory> <current-catalog-directory>
-```
+The provider decides when to publish, which release to describe and what docs and
+actions to include. It must commit only its own slug folder, and only reviewed public
+content: never credentials, runtime state, logs, private references or customer data.
+Review screenshots and their metadata before publishing.
 
-The provider decides which published release to use, how to verify it, whether an
-update is appropriate, what docs/actions to export, and how to prevent downgrades.
-It must not modify the current catalog directory. If it emits no output directory,
-the consumer leaves that catalog entry unchanged.
+The pipeline needs a credential with write access to this repository's contents. A push
+made with a workflow's default `GITHUB_TOKEN` does not trigger the Pages build, so use
+a personal access token, deploy key or GitHub App token.
 
-Provider code is trusted code, not sandboxed. Registrations and changes to provider
-refs/entrypoints require maintainer review. The subprocess is not given Actions
-write tokens; checkout credentials are not persisted. Providers must export only
-explicitly reviewed public content, never credentials, runtime state, logs, private
-references or customer data. Review screenshots and their metadata before export.
-
-The consumer rejects unexpected files and symlinks, then replaces only the registered
-slug with its validated bundle. Markdown, tool/release JSON and supported screenshots
-are the entire allowed surface. It does not fetch package registries or interpret
-provider versions.
-
-`.github/workflows/sync-providers.yml` runs hourly or manually and opens/updates a
-reviewed PR on `automation/provider-catalogs`. Enable **Settings > Actions > General >
-Workflow permissions > Allow GitHub Actions to create and approve pull requests**.
-The workflow creates but does not approve/merge its own PR. No additional PAT is needed.
-Schedules may be delayed or disabled after inactivity; manual dispatch remains available.
-
-Merging reviewed content triggers `.github/workflows/pages.yml` to test, build and
-deploy. Other providers can still deliver bundles through their own existing pipelines.
-The catalog may lag a release pending review; follow provider guidance for update checks.
+The build validates every bundle and fails on malformed data, so a bad bundle blocks
+the deploy rather than reaching the site.
 
 ## Local checks
 
